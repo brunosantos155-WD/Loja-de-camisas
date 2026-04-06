@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orçamento — Loja de Camisetas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --border-hover: #444;
+    --text: #e8e8e8;
+    --text-muted: #666;
+    --text-dim: #999;
+    --accent: #f0e040;
+    --accent-dim: rgba(240,224,64,0.12);
+    --accent-border: rgba(240,224,64,0.3);
+    --human: #7fdbca;
+    --human-bg: rgba(127,219,202,0.1);
+    --tec: #a78bfa;
+    --tec-bg: rgba(167,139,250,0.1);
+    --prod: #fb923c;
+    --prod-bg: rgba(251,146,60,0.1);
+    --op: #60a5fa;
+    --op-bg: rgba(96,165,250,0.1);
+    --danger: #f87171;
+    --success: #4ade80;
+    --radius: 6px;
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    margin-top: 1px;
+  }
+
+  .header-meta {
+    display: flex; gap: 24px; align-items: center;
+  }
+
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface2);
+  }
+
+  #project-name-input {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    outline: none;
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 2px;
+    letter-spacing: -0.02em;
+    min-width: 260px;
+  }
+
+  #project-name-input:focus {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    padding: 32px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--border-hover); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color, var(--accent));
+    opacity: 0.6;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .stat-value.accent { color: var(--accent); }
+  .stat-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-search {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+
+  .toolbar-search input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 10px 14px 10px 36px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .toolbar-search input:focus { border-color: var(--accent); }
+
+  .toolbar-search::before {
+    content: '⌕';
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  .filter-group {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+
+  .filter-btn:hover { border-color: var(--border-hover); color: var(--text); }
+  .filter-btn.active { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); }
+  .filter-btn[data-cat="humano"].active { background: var(--human-bg); border-color: var(--human); color: var(--human); }
+  .filter-btn[data-cat="tecnologico"].active { background: var(--tec-bg); border-color: var(--tec); color: var(--tec); }
+  .filter-btn[data-cat="producao"].active { background: var(--prod-bg); border-color: var(--prod); color: var(--prod); }
+  .filter-btn[data-cat="operacional"].active { background: var(--op-bg); border-color: var(--op); color: var(--op); }
+
+  /* ADD BUTTON */
+  .btn-add {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 20px;
+    background: var(--accent);
+    color: #0d0d0d;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+
+  .btn-add:hover { background: #ffe900; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(240,224,64,0.2); }
+  .btn-add:active { transform: translateY(0); }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 400;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  th:hover { color: var(--text); }
+  th.sort-asc::after { content: ' ↑'; color: var(--accent); }
+  th.sort-desc::after { content: ' ↓'; color: var(--accent); }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  tbody tr.hidden { display: none; }
+
+  td {
+    padding: 0;
+    vertical-align: middle;
+  }
+
+  td .cell {
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+
+  /* Editable cells */
+  td input.cell-input, td select.cell-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 12px 16px;
+    outline: none;
+    transition: background 0.15s;
+  }
+
+  td input.cell-input:focus, td select.cell-input:focus {
+    background: rgba(240,224,64,0.06);
+    color: var(--accent);
+  }
+
+  td select.cell-input option { background: #1e1e1e; }
+
+  td input.cell-input::placeholder { color: var(--border-hover); }
+
+  /* CATEGORY BADGE */
+  .cat-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    font-weight: 500;
+    display: inline-block;
+  }
+
+  .cat-humano    { background: var(--human-bg); color: var(--human); border: 1px solid rgba(127,219,202,0.2); }
+  .cat-tecnologico { background: var(--tec-bg); color: var(--tec); border: 1px solid rgba(167,139,250,0.2); }
+  .cat-producao  { background: var(--prod-bg); color: var(--prod); border: 1px solid rgba(251,146,60,0.2); }
+  .cat-operacional { background: var(--op-bg); color: var(--op); border: 1px solid rgba(96,165,250,0.2); }
+
+  /* VALUE CELLS */
+  .val-cell {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    padding: 12px 16px;
+    white-space: nowrap;
+  }
+
+  .val-total {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    padding: 12px 16px;
+    white-space: nowrap;
+  }
+
+  /* ROW ACTIONS */
+  .row-actions {
+    display: flex; gap: 4px; padding: 8px 12px; justify-content: flex-end;
+  }
+
+  .btn-icon {
+    width: 28px; height: 28px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .btn-icon:hover { border-color: var(--danger); color: var(--danger); background: rgba(248,113,113,0.08); }
+  .btn-icon.dup:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+  /* EMPTY STATE */
+  .empty-row td {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+  }
+
+  /* FOOTER TOTALS */
+  tfoot tr {
+    background: var(--surface2);
+    border-top: 2px solid var(--border);
+  }
+
+  tfoot td {
+    padding: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  tfoot .grand-total {
+    font-size: 15px;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* CATEGORY BREAKDOWN */
+  .breakdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  .breakdown-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: border-color 0.2s;
+  }
+
+  .breakdown-card:hover { border-color: var(--border-hover); }
+
+  .breakdown-label {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .breakdown-bar-bg {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .breakdown-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .breakdown-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    margin-top: 10px;
+  }
+
+  .breakdown-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ANALYSIS AREA */
+  .analysis-area {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .analysis-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .analysis-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .analysis-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    padding: 12px;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .analysis-textarea:focus { border-color: var(--accent); }
+  .analysis-textarea::placeholder { color: var(--border-hover); }
+
+  /* EXPORT BAR */
+  .export-bar {
+    margin-top: 28px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .btn-export {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn-export:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-dim); }
+
+  .btn-export.primary {
+    background: var(--accent);
+    color: #0d0d0d;
+    border-color: var(--accent);
+  }
+
+  .btn-export.primary:hover { background: #ffe900; color: #0d0d0d; }
+
+  /* NOTIFICATION */
+  .notif {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    display: flex; align-items: center; gap: 8px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  .notif.show { transform: translateY(0); opacity: 1; }
+
+  /* PROJECT INFO BAR */
+  .project-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .project-field label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .project-field input, .project-field select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .project-field input:focus, .project-field select:focus { border-color: var(--accent); }
+  .project-field select option { background: #1e1e1e; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    main { padding: 20px; }
+    header { padding: 16px 20px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .breakdown { grid-template-columns: repeat(2, 1fr); }
+    .analysis-area { grid-template-columns: 1fr; }
+    .project-bar { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">👕</div>
+    <div>
+      <input type="text" id="project-name-input" value="Loja de Camisetas — Projeto Digital" spellcheck="false" />
+      <div class="logo-sub">ORÇAMENTO DE PROJETO · M1 2025/1</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="header-badge" id="item-count-badge">0 itens</div>
+    <div class="header-badge" id="date-badge"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- PROJECT INFO BAR -->
+  <div class="project-bar">
+    <div class="project-field">
+      <label>Responsável / Grupo</label>
+      <input type="text" id="proj-grupo" placeholder="Nome do grupo ou responsável..." />
+    </div>
+    <div class="project-field">
+      <label>Professor(a)</label>
+      <input type="text" id="proj-prof" value="Prof. Mayara Solarevicz" />
+    </div>
+    <div class="project-field">
+      <label>Status do Orçamento</label>
+      <select id="proj-status">
+        <option value="em_elaboracao">Em Elaboração</option>
+        <option value="revisao">Em Revisão</option>
+        <option value="aprovado">Aprovado</option>
+        <option value="otimizado">Otimizado</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card" style="--accent-color: var(--accent)">
+      <div class="stat-label">Custo Total</div>
+      <div class="stat-value accent" id="stat-total">R$ 0,00</div>
+      <div class="stat-sub">do projeto</div>
+    </div>
+    <div class="stat-card" style="--accent-color: var(--human)">
+      <div class="stat-label">Recursos Humanos</div>
+      <div class="stat-value" id="stat-humano" style="color: var(--human)">R$ 0,00</div>
+      <div class="stat-sub" id="stat-humano-pct">—</div>
+    </div>
+    <div class="stat-card" style="--accent-color: var(--tec)">
+      <div class="stat-label">Tecnológico</div>
+      <div class="stat-value" id="stat-tec" style="color: var(--tec)">R$ 0,00</div>
+      <div class="stat-sub" id="stat-tec-pct">—</div>
+    </div>
+    <div class="stat-card" style="--accent-color: var(--prod)">
+      <div class="stat-label">Produção</div>
+      <div class="stat-value" id="stat-prod" style="color: var(--prod)">R$ 0,00</div>
+      <div class="stat-sub" id="stat-prod-pct">—</div>
+    </div>
+    <div class="stat-card" style="--accent-color: var(--op)">
+      <div class="stat-label">Operacional</div>
+      <div class="stat-value" id="stat-op" style="color: var(--op)">R$ 0,00</div>
+      <div class="stat-sub" id="stat-op-pct">—</div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-search">
+      <input type="text" id="search-input" placeholder="Buscar item por descrição..." />
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn active" data-cat="todos">Todos</button>
+      <button class="filter-btn" data-cat="humano">Humano</button>
+      <button class="filter-btn" data-cat="tecnologico">Tecnológico</button>
+      <button class="filter-btn" data-cat="producao">Produção</button>
+      <button class="filter-btn" data-cat="operacional">Operacional</button>
+    </div>
+    <button class="btn-add" onclick="addRow()">＋ Adicionar Item</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table id="budget-table">
+      <thead>
+        <tr>
+          <th style="width:36px">#</th>
+          <th onclick="sortTable('descricao')">Descrição</th>
+          <th onclick="sortTable('categoria')">Categoria</th>
+          <th onclick="sortTable('qtd')" style="width:110px">Qtd / Tempo</th>
+          <th onclick="sortTable('unit')" style="width:140px">Valor Unitário</th>
+          <th onclick="sortTable('total')" style="width:140px">Valor Total</th>
+          <th style="width:90px; text-align:right">Ações</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" style="padding-left:16px; color: var(--text-muted);">
+            <span id="visible-count">0</span> itens visíveis
+          </td>
+          <td style="color: var(--text-muted); font-size:11px; letter-spacing:0.05em">TOTAL GERAL</td>
+          <td class="grand-total" id="footer-total">R$ 0,00</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- BREAKDOWN BARS -->
+  <div class="breakdown">
+    <div class="breakdown-card">
+      <div class="breakdown-label">
+        <span class="cat-badge cat-humano">Humano</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted)" id="pct-humano">0%</span>
+      </div>
+      <div class="breakdown-bar-bg"><div class="breakdown-bar" id="bar-humano" style="width:0%;background:var(--human)"></div></div>
+      <div class="breakdown-val" id="bval-humano" style="color:var(--human)">R$ 0,00</div>
+      <div class="breakdown-count" id="bcount-humano">0 itens</div>
+    </div>
+    <div class="breakdown-card">
+      <div class="breakdown-label">
+        <span class="cat-badge cat-tecnologico">Tecnológico</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted)" id="pct-tec">0%</span>
+      </div>
+      <div class="breakdown-bar-bg"><div class="breakdown-bar" id="bar-tec" style="width:0%;background:var(--tec)"></div></div>
+      <div class="breakdown-val" id="bval-tec" style="color:var(--tec)">R$ 0,00</div>
+      <div class="breakdown-count" id="bcount-tec">0 itens</div>
+    </div>
+    <div class="breakdown-card">
+      <div class="breakdown-label">
+        <span class="cat-badge cat-producao">Produção</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted)" id="pct-prod">0%</span>
+      </div>
+      <div class="breakdown-bar-bg"><div class="breakdown-bar" id="bar-prod" style="width:0%;background:var(--prod)"></div></div>
+      <div class="breakdown-val" id="bval-prod" style="color:var(--prod)">R$ 0,00</div>
+      <div class="breakdown-count" id="bcount-prod">0 itens</div>
+    </div>
+    <div class="breakdown-card">
+      <div class="breakdown-label">
+        <span class="cat-badge cat-operacional">Operacional</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted)" id="pct-op">0%</span>
+      </div>
+      <div class="breakdown-bar-bg"><div class="breakdown-bar" id="bar-op" style="width:0%;background:var(--op)"></div></div>
+      <div class="breakdown-val" id="bval-op" style="color:var(--op)">R$ 0,00</div>
+      <div class="breakdown-count" id="bcount-op">0 itens</div>
+    </div>
+  </div>
+
+  <!-- ANALYSIS AREA -->
+  <div class="analysis-area">
+    <div class="analysis-card">
+      <div class="analysis-title">📝 Análise Crítica do Orçamento</div>
+      <textarea class="analysis-textarea" id="analise-critica" placeholder="Descreva aqui a análise crítica do orçamento elaborado. Considere: coerência dos valores, distribuição de custos entre categorias, pontos de atenção e riscos identificados..."></textarea>
+    </div>
+    <div class="analysis-card">
+      <div class="analysis-title">⚙️ Ajustes e Justificativas</div>
+      <textarea class="analysis-textarea" id="ajustes-justificativas" placeholder="Descreva os ajustes realizados para otimização dos custos. Justifique cada decisão tomada, explicando como a funcionalidade do projeto foi mantida mesmo com as reduções..."></textarea>
+    </div>
+  </div>
+
+  <!-- EXPORT BAR -->
+  <div class="export-bar">
+    <button class="btn-export" onclick="clearAll()">🗑 Limpar tudo</button>
+    <button class="btn-export" onclick="loadSample()">📋 Carregar exemplo</button>
+    <button class="btn-export primary" onclick="exportCSV()">⬇ Exportar CSV</button>
+    <button class="btn-export primary" onclick="window.print()">🖨 Imprimir</button>
+  </div>
+
+</main>
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+let rows = [];
+let nextId = 1;
+let currentFilter = 'todos';
+let currentSearch = '';
+let sortField = null;
+let sortDir = 1;
+
+const CATS = ['humano','tecnologico','producao','operacional'];
+const CAT_LABELS = { humano:'Humano', tecnologico:'Tecnológico', producao:'Produção', operacional:'Operacional' };
+
+function fmt(v) {
+  return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+// ─── ROW MANAGEMENT ─────────────────────────────────────────────────────────
+function addRow(data = {}) {
+  const id = nextId++;
+  const row = {
+    id,
+    descricao: data.descricao || '',
+    categoria: data.categoria || 'producao',
+    qtd: data.qtd !== undefined ? data.qtd : 1,
+    unit: data.unit !== undefined ? data.unit : 0,
+    obs: data.obs || '',
+  };
+  rows.push(row);
+  renderTable();
+  updateStats();
+  notify('Item adicionado');
+  // Focus on description of new row
+  setTimeout(() => {
+    const inp = document.querySelector(`tr[data-id="${id}"] .desc-input`);
+    if (inp) inp.focus();
+  }, 50);
+}
+
+function duplicateRow(id) {
+  const row = rows.find(r => r.id === id);
+  if (!row) return;
+  addRow({ ...row });
+  notify('Item duplicado');
+}
+
+function deleteRow(id) {
+  rows = rows.filter(r => r.id !== id);
+  renderTable();
+  updateStats();
+  notify('Item removido');
+}
+
+function updateField(id, field, value) {
+  const row = rows.find(r => r.id === id);
+  if (!row) return;
+  if (field === 'qtd' || field === 'unit') {
+    row[field] = parseFloat(value) || 0;
+  } else {
+    row[field] = value;
+  }
+  updateTotal(id);
+  updateStats();
+}
+
+function updateTotal(id) {
+  const row = rows.find(r => r.id === id);
+  if (!row) return;
+  const total = row.qtd * row.unit;
+  const td = document.querySelector(`tr[data-id="${id}"] .total-cell`);
+  if (td) td.textContent = fmt(total);
+  const badge = document.querySelector(`tr[data-id="${id}"] .cat-badge`);
+  if (badge) {
+    badge.className = `cat-badge cat-${row.categoria}`;
+    badge.textContent = CAT_LABELS[row.categoria];
+  }
+}
+
+// ─── RENDER TABLE ────────────────────────────────────────────────────────────
+function getFiltered() {
+  let filtered = [...rows];
+  if (currentFilter !== 'todos') {
+    filtered = filtered.filter(r => r.categoria === currentFilter);
+  }
+  if (currentSearch) {
+    const s = currentSearch.toLowerCase();
+    filtered = filtered.filter(r => r.descricao.toLowerCase().includes(s));
+  }
+  if (sortField) {
+    filtered.sort((a, b) => {
+      let va = a[sortField], vb = b[sortField];
+      if (sortField === 'total') { va = a.qtd*a.unit; vb = b.qtd*b.unit; }
+      if (typeof va === 'string') return va.localeCompare(vb) * sortDir;
+      return (va - vb) * sortDir;
+    });
+  }
+  return filtered;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('table-body');
+  const filtered = getFiltered();
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="7">Nenhum item encontrado. Clique em "+ Adicionar Item" para começar.</td></tr>`;
+    document.getElementById('visible-count').textContent = '0';
+    document.getElementById('item-count-badge').textContent = `${rows.length} itens`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((row, i) => {
+    const total = row.qtd * row.unit;
+    return `
+    <tr data-id="${row.id}">
+      <td><div class="cell" style="color:var(--text-muted);font-family:'DM Mono',monospace;font-size:11px">${String(i+1).padStart(2,'0')}</div></td>
+      <td><input class="cell-input desc-input" type="text" value="${escHtml(row.descricao)}" placeholder="Descrição do item..." oninput="updateField(${row.id}, 'descricao', this.value)" /></td>
+      <td>
+        <div style="padding:8px 16px">
+          <select class="cell-input" style="padding:4px 6px;font-size:11px;border:1px solid var(--border);border-radius:3px;background:var(--surface2)" onchange="updateField(${row.id}, 'categoria', this.value)">
+            ${CATS.map(c => `<option value="${c}" ${row.categoria===c?'selected':''}>${CAT_LABELS[c]}</option>`).join('')}
+          </select>
+          <span class="cat-badge cat-${row.categoria}" style="margin-left:8px">${CAT_LABELS[row.categoria]}</span>
+        </div>
+      </td>
+      <td><input class="cell-input" type="number" value="${row.qtd}" min="0" step="0.5" style="width:100px" oninput="updateField(${row.id}, 'qtd', this.value)" /></td>
+      <td><input class="cell-input" type="number" value="${row.unit}" min="0" step="0.01" placeholder="0,00" style="width:130px" oninput="updateField(${row.id}, 'unit', this.value)" /></td>
+      <td><div class="val-total total-cell">${fmt(total)}</div></td>
+      <td>
+        <div class="row-actions">
+          <button class="btn-icon dup" title="Duplicar" onclick="duplicateRow(${row.id})">⧉</button>
+          <button class="btn-icon" title="Remover" onclick="deleteRow(${row.id})">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('visible-count').textContent = filtered.length;
+  document.getElementById('item-count-badge').textContent = `${rows.length} ${rows.length===1?'item':'itens'}`;
+  updateFooterTotal(filtered);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function updateFooterTotal(filtered) {
+  const total = filtered.reduce((s, r) => s + r.qtd * r.unit, 0);
+  document.getElementById('footer-total').textContent = fmt(total);
+}
+
+// ─── STATS ───────────────────────────────────────────────────────────────────
+function updateStats() {
+  const totals = { humano:0, tecnologico:0, producao:0, operacional:0 };
+  const counts = { humano:0, tecnologico:0, producao:0, operacional:0 };
+
+  rows.forEach(r => {
+    const t = r.qtd * r.unit;
+    totals[r.categoria] += t;
+    counts[r.categoria]++;
+  });
+
+  const grand = Object.values(totals).reduce((a,b)=>a+b,0);
+
+  document.getElementById('stat-total').textContent = fmt(grand);
+  document.getElementById('stat-humano').textContent = fmt(totals.humano);
+  document.getElementById('stat-tec').textContent = fmt(totals.tecnologico);
+  document.getElementById('stat-prod').textContent = fmt(totals.producao);
+  document.getElementById('stat-op').textContent = fmt(totals.operacional);
+
+  const pct = cat => grand > 0 ? ((totals[cat]/grand)*100).toFixed(1)+'%' : '—';
+
+  document.getElementById('stat-humano-pct').textContent = pct('humano');
+  document.getElementById('stat-tec-pct').textContent = pct('tecnologico');
+  document.getElementById('stat-prod-pct').textContent = pct('producao');
+  document.getElementById('stat-op-pct').textContent = pct('operacional');
+
+  // Breakdown bars
+  const bars = [
+    ['humano','humano'],['tec','tecnologico'],['prod','producao'],['op','operacional']
+  ];
+  bars.forEach(([k,cat]) => {
+    const w = grand > 0 ? ((totals[cat]/grand)*100).toFixed(1) : 0;
+    document.getElementById(`bar-${k}`).style.width = w+'%';
+    document.getElementById(`pct-${k}`).textContent = w > 0 ? w+'%' : '0%';
+    document.getElementById(`bval-${k}`).textContent = fmt(totals[cat]);
+    document.getElementById(`bcount-${k}`).textContent = counts[cat]+' '+(counts[cat]===1?'item':'itens');
+  });
+}
+
+// ─── SORT ────────────────────────────────────────────────────────────────────
+function sortTable(field) {
+  if (sortField === field) sortDir *= -1;
+  else { sortField = field; sortDir = 1; }
+  document.querySelectorAll('th').forEach(th => { th.classList.remove('sort-asc','sort-desc'); });
+  renderTable();
+}
+
+// ─── FILTER ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.cat;
+    renderTable();
+    updateStats();
+  });
+});
+
+document.getElementById('search-input').addEventListener('input', e => {
+  currentSearch = e.target.value.trim();
+  renderTable();
+});
+
+// ─── DATE BADGE ──────────────────────────────────────────────────────────────
+document.getElementById('date-badge').textContent = new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' });
+
+// ─── NOTIFY ──────────────────────────────────────────────────────────────────
+let notifTimer;
+function notify(msg) {
+  const el = document.getElementById('notif');
+  el.textContent = '✓ ' + msg;
+  el.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ─── EXPORT CSV ──────────────────────────────────────────────────────────────
+function exportCSV() {
+  if (rows.length === 0) { notify('Nenhum item para exportar'); return; }
+  const header = ['#','Descrição','Categoria','Qtd/Tempo','Valor Unitário (R$)','Valor Total (R$)'];
+  const data = rows.map((r, i) => [
+    i+1, r.descricao, CAT_LABELS[r.categoria], r.qtd,
+    r.unit.toFixed(2).replace('.',','),
+    (r.qtd*r.unit).toFixed(2).replace('.',',')
+  ]);
+  const proj = document.getElementById('project-name-input').value;
+  const grupo = document.getElementById('proj-grupo').value;
+  const analise = document.getElementById('analise-critica').value;
+  const ajustes = document.getElementById('ajustes-justificativas').value;
+  const grand = rows.reduce((s,r)=>s+r.qtd*r.unit,0);
+
+  const lines = [
+    `"${proj}"`,
+    `"Grupo: ${grupo}"`,
+    `"Data: ${new Date().toLocaleDateString('pt-BR')}"`,
+    '',
+    header.map(h=>`"${h}"`).join(';'),
+    ...data.map(row => row.map(c=>`"${c}"`).join(';')),
+    '',
+    `"CUSTO TOTAL";;;;;"${grand.toFixed(2).replace('.',',')}"`,
+    '',
+    `"ANÁLISE CRÍTICA:"`,
+    `"${analise.replace(/"/g,"'")}"`,
+    '',
+    `"AJUSTES E JUSTIFICATIVAS:"`,
+    `"${ajustes.replace(/"/g,"'")}"`,
+  ];
+
+  const blob = new Blob(['\uFEFF'+lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'orcamento_camisetas.csv';
+  a.click(); URL.revokeObjectURL(url);
+  notify('CSV exportado com sucesso!');
+}
+
+// ─── CLEAR ALL ───────────────────────────────────────────────────────────────
+function clearAll() {
+  if (rows.length === 0) return;
+  if (!confirm('Limpar todos os itens?')) return;
+  rows = []; nextId = 1;
+  renderTable(); updateStats();
+  notify('Tabela limpa');
+}
+
+// ─── SAMPLE DATA ─────────────────────────────────────────────────────────────
+function loadSample() {
+  if (rows.length > 0 && !confirm('Isso vai substituir os dados atuais. Continuar?')) return;
+  loadFixed();
+  notify('Dados recarregados');
+}
+
+function loadFixed() {
+  rows = []; nextId = 1;
+  const fixed = [
+    { descricao:'Criação da logo',      categoria:'humano',       qtd:2,  unit:100.00 },
+    { descricao:'Criação de estampas',  categoria:'humano',       qtd:4,  unit:150.00 },
+    { descricao:'Compra das camisetas', categoria:'operacional',  qtd:16, unit:75.00  },
+    { descricao:'Custo de estamparias', categoria:'producao',     qtd:16, unit:45.00  },
+    { descricao:'Vendas por loja',      categoria:'tecnologico',  qtd:8,  unit:149.90 },
+    { descricao:'Vendas pelo site',     categoria:'tecnologico',  qtd:8,  unit:144.90 },
+  ];
+  fixed.forEach(s => addRow(s));
+  document.getElementById('proj-grupo').value  = 'Bruno Luiz M1';
+  document.getElementById('proj-prof').value   = 'Prof. Mayara Solarevicz';
+  document.getElementById('proj-status').value = 'revisao';
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+loadFixed();
+renderTable();
+updateStats();
+</script>
+</body>
+</html>
